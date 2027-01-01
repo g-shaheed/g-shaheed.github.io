@@ -1,142 +1,163 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>G-SHAHEED CHAT</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#fff;padding-bottom:72px}
-header{background:#075e54;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header{background:#075e54;color:#fff;padding:16px;display:flex;justify-content:space-between}
 h1{margin:0;font-size:21px}header button{background:none;border:0;color:#fff;font-size:21px}
 .search{margin:12px;background:#f0f2f5;padding:13px;border-radius:25px;width:calc(100% - 24px);border:0;font-size:16px}
 .extra{display:flex;gap:8px;padding:0 12px 12px}.extra button{flex:1;border:0;border-radius:20px;padding:11px 2px;background:#dcf8c6;font-weight:bold}
 .chat{display:flex;align-items:center;padding:12px;border-bottom:1px solid #eee;cursor:pointer}
-.pic{width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex-shrink:0}
-.info{flex:1;margin-left:12px}.name{font-weight:bold;font-size:17px}.msg{color:#666;margin-top:3px}
-.time{color:#25d366;font-size:12px}.badge{background:#25d366;color:#fff;border-radius:50%;padding:2px 7px;font-size:12px;text-align:center}
+.pic{width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
+.info{flex:1;margin-left:12px}.name{font-weight:bold;font-size:17px}.msg{color:#666}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;text-align:center;padding:9px 0;z-index:9}
 nav div{flex:1;font-size:12px;cursor:pointer}
 .page{display:none;padding:15px}.card{background:#f0f2f5;padding:15px;border-radius:15px;margin:10px 0}
-button.act{background:#25d366;color:#fff;border:0;padding:12px 18px;border-radius:25px;font-weight:bold}
+.card img{width:100%;border-radius:12px}
+button.act{background:#25d366;color:#fff;border:0;padding:12px 18px;border-radius:25px;font-weight:bold;margin:4px 0}
+button.red{background:#e53935;color:#fff;border:0;padding:12px 18px;border-radius:25px;font-weight:bold}
 input{padding:13px;border-radius:12px;border:1px solid #ccc;width:100%;margin:8px 0;font-size:16px}
-.fab{position:fixed;right:18px;bottom:88px;background:#25d366;color:#fff;width:58px;height:58px;border-radius:18px;border:0;font-size:26px;z-index:8}
-#room{display:none;height:100vh;flex-direction:column;background:#ece5dd;padding:0}
-#roomHead{background:#075e54;color:#fff;padding:13px;font-weight:bold;display:flex;align-items:center;gap:8px}
-#roomHead button{background:none;border:0;color:#fff;font-size:20px}
-#roomName{flex:1;font-size:18px}
+.fab{position:fixed;right:18px;bottom:88px;background:#25d366;color:#fff;width:58px;height:58px;border-radius:18px;border:0;font-size:26px}
+#room{display:none;height:100vh;flex-direction:column;background:#ece5dd}
+#roomHead{background:#075e54;color:#fff;padding:13px;font-weight:bold;display:flex;gap:8px;align-items:center}
+#roomHead button{background:none;border:0;color:#fff;font-size:20px}#roomName{flex:1;font-size:18px}
 #msgs{flex:1;padding:15px;overflow-y:auto}
-.bubble{background:#fff;padding:10px;border-radius:10px;margin:8px 0;max-width:82%;width:fit-content;word-wrap:break-word}
-.me{background:#dcf8c6;margin-left:auto}
-.bubble img,.bubble video{max-width:230px;width:100%;border-radius:10px}
+.bubble{background:#fff;padding:10px;border-radius:10px;margin:8px 0;max-width:82%;width:fit-content}
+.me{background:#dcf8c6;margin-left:auto}.bubble img,.bubble video{max-width:230px;width:100%;border-radius:10px}
 #box{display:flex;align-items:center;padding:8px;background:#f0f2f5;gap:5px}
 #text{flex:1;padding:13px;border:0;border-radius:25px;margin:0;min-width:0}
-.icon{background:#fff;border:0;width:43px;height:43px;border-radius:50%;font-size:19px;flex-shrink:0}
-#send{background:#25d366;color:#fff;border:0;width:50px;height:50px;border-radius:50%;font-size:20px;flex-shrink:0}
-.dark{background:#111;color:#fff}.dark .card{background:#222}.dark nav{background:#111;color:#fff}.dark .chat{border-color:#333}
+.icon{background:#fff;border:0;width:43px;height:43px;border-radius:50%;font-size:19px}
+#send{background:#25d366;color:#fff;border:0;width:50px;height:50px;border-radius:50%;font-size:20px}
+#callBox{display:none;background:#111;color:#fff;padding:12px;text-align:center}
+#remoteVideo{width:100%;max-height:55vh;background:#000;border-radius:12px}
+#localVideo{width:110px;border-radius:10px;margin-top:8px}
 </style></head><body>
 
 <div id="home">
-<header><h1>G-SHAHEED CHAT</h1><div>
-<button onclick="document.getElementById('camFile').click()">📷</button>
-<button onclick="document.body.classList.toggle('dark')">🌙</button>
-<button onclick="alert('G-SHAHEED CHAT\nVersion 1.0')">⋮</button></div></header>
-<input type="file" id="camFile" accept="image/*,video/*" capture hidden onchange="alert('Ka zabi: '+this.files[0].name)">
+<header><h1>G-SHAHEED CHAT</h1><div><button onclick="setMyName()">👤</button><button onclick="alert('G-SHAHEED CHAT 1.0')">⋮</button></div></header>
 <input class="search" placeholder="🔍 Nemi sako ko mutum" oninput="searchChat(this.value)">
 <div class="extra">
-<button onclick="showPage('fassara')">🌍 Fassara</button>
-<button onclick="showPage('ai')">🤖 AI</button>
-<button onclick="showPage('shago')">🛍️ Shago</button>
-<button onclick="showPage('lokaci')">⏰ Lokaci</button>
-</div>
+<button onclick="showPage('fassara')">🌍 Fassara</button><button onclick="showPage('ai')">🤖 AI</button>
+<button onclick="showPage('shago')">🛍️ Shago</button><button onclick="showPage('lokaci')">⏰ Lokaci</button></div>
 <div id="chatList">
-<div class="chat" onclick="openChat('Aboki','Sannu, ya kake?')"><div class="pic">A</div><div class="info"><div class="name">Aboki</div><div class="msg">Sannu, ya kake?</div></div><div><div class="time">10:30</div><div class="badge">2</div></div></div>
-<div class="chat" onclick="openChat('Mama','Ka ci abinci?')"><div class="pic">M</div><div class="info"><div class="name">Mama</div><div class="msg">Ka ci abinci?</div></div><div class="time">09:15</div></div>
-<div class="chat" onclick="openChat('Group na Gida','Mun gama taro')"><div class="pic">G</div><div class="info"><div class="name">Group na Gida</div><div class="msg">Mun gama taro</div></div><div class="time">Jiya</div></div>
-</div>
-<button class="fab" onclick="addChat()">💬</button>
-</div>
+<div class="chat" onclick="openChat('Aboki')"><div class="pic">A</div><div class="info"><div class="name">Aboki</div><div class="msg">Danna ka yi hira</div></div></div>
+<div class="chat" onclick="openChat('Mama')"><div class="pic">M</div><div class="info"><div class="name">Mama</div><div class="msg">Danna ka yi hira</div></div></div>
+<div class="chat" onclick="openChat('Group na Gida')"><div class="pic">G</div><div class="info"><div class="name">Group na Gida</div><div class="msg">Danna ka yi hira</div></div></div>
+</div><button class="fab" onclick="addChat()">💬</button></div>
 
 <div id="fassara" class="page"><h2>🌍 Fassara</h2>
-<input id="trIn" placeholder="Rubuta: sannu, nagode, ina kwana, ruwa, aboki">
-<button class="act" onclick="translateText()">Fassara zuwa Turanci</button>
-<div class="card" id="trOut">Fassara za ta fito a nan</div></div>
+<input id="trIn" placeholder="sannu, nagode, ina kwana, ruwa, aboki">
+<button class="act" onclick="translateText()">Fassara</button><div class="card" id="trOut"></div></div>
 
-<div id="ai" class="page"><h2>🤖 AI</h2>
-<div id="aiMsgs"><div class="card">🤖 Sannu! Tambaye ni wani abu.</div></div>
-<input id="aiIn" placeholder="Tambayi AI...">
-<button class="act" onclick="askAI()">Tura</button></div>
+<div id="ai" class="page"><h2>🤖 AI</h2><div id="aiMsgs"><div class="card">🤖 Sannu! Tambaye ni.</div></div>
+<input id="aiIn" placeholder="Tambayi AI..."><button class="act" onclick="askAI()">Tura</button></div>
 
-<div id="shago" class="page"><h2>🛍️ Shago</h2><p>Kwando: <b id="cart">0</b> | Jimilla: ₦<b id="total">0</b></p>
-<div class="card">👕 Riga - ₦5,000 <button class="act" onclick="addCart(5000)">Saya</button></div>
-<div class="card">👟 Takalmi - ₦12,000 <button class="act" onclick="addCart(12000)">Saya</button></div>
-<div class="card">📱 Waya - ₦85,000 <button class="act" onclick="addCart(85000)">Saya</button></div>
-<button class="act" onclick="alert('An gama saya ✅ Nagode!')">Biya</button></div>
+<div id="shago" class="page"><h2>🛍️ Shago na Kowa</h2>
+<div class="card"><b>➕ Saka kayanka</b>
+<input id="pName" placeholder="Sunan kaya, misali Takalmi">
+<input id="pPrice" type="number" placeholder="Farashi, misali 12000">
+<input id="pPhoto" type="file" accept="image/*">
+<button class="act" onclick="addProduct()">Saka a Shago</button></div>
+<p>Kwando: <b id="cart">0</b> | ₦<b id="total">0</b></p>
+<div id="products">Ana lodawa...</div></div>
 
 <div id="lokaci" class="page"><h2>⏰ Sako Mai Lokaci</h2>
-<input id="schText" placeholder="Sakon da za a tura">
-<input id="schSec" type="number" placeholder="Bayan sakan nawa? Misali 10">
-<button class="act" onclick="scheduleMsg()">Saita Lokaci</button>
-<div class="card" id="schOut">Babu sakon da aka saita tukuna</div></div>
+<input id="schText" placeholder="Sako"><input id="schSec" type="number" placeholder="Bayan sakan nawa?">
+<button class="act" onclick="scheduleMsg()">Saita</button><div class="card" id="schOut"></div></div>
 
 <div id="updates" class="page"><h2>⭕ Updates</h2>
-<input id="stIn" placeholder="Rubuta status dinka">
-<button class="act" onclick="addStatus()">➕ Saka Status</button>
-<div id="stList"><div class="card">⭕ Aboki: Alhamdulillah 🙏</div><div class="card">⭕ Mama: Barka da safiya</div></div></div>
+<input id="stIn" placeholder="Rubuta status"><button class="act" onclick="addStatus()">Saka Status</button>
+<div id="stList"></div></div>
 
 <div id="communities" class="page"><h2>👥 Communities</h2>
-<div class="card" onclick="openChat('Community na Gida','Barka da zuwa')">🏠 Gida</div>
-<div class="card" onclick="openChat('Community na Masallaci','Assalamu alaikum')">🕌 Masallaci</div>
-<div class="card" onclick="openChat('Community na Kasuwa','Kasuwar yau ta bude')">💼 Kasuwa</div></div>
+<div class="card" onclick="openChat('Community na Gida')">🏠 Gida</div>
+<div class="card" onclick="openChat('Community na Masallaci')">🕌 Masallaci</div>
+<div class="card" onclick="openChat('Community na Kasuwa')">💼 Kasuwa</div></div>
 
-<div id="calls" class="page"><h2>📞 Calls</h2>
-<div class="card">Aboki <button class="act" onclick="alert('Ana kiran Aboki... 📞')">📞 Kira</button> <button class="act" onclick="alert('Video call da Aboki... 📹')">📹</button></div>
-<div class="card">Mama <button class="act" onclick="alert('Ana kiran Mama... 📞')">📞 Kira</button> <button class="act" onclick="alert('Video call da Mama... 📹')">📹</button></div></div>
+<div id="calls" class="page"><h2>📞 Voice / Video Call</h2>
+<div class="card"><b>Ka fara kira</b><p>Ka danna, za a ba ka lamba. Ka tura lambar wa wanda za ka kira, shi ya saka ta a kasa.</p>
+<button class="act" onclick="startCall(true)">📹 Video Call</button>
+<button class="act" onclick="startCall(false)">📞 Voice Call</button>
+<div id="callCode" style="font-size:26px;font-weight:bold;margin:10px"></div></div>
+<div class="card"><b>An kira ka?</b>
+<input id="joinCode" placeholder="Saka lambar kira a nan">
+<button class="act" onclick="joinCall()">✅ Amsa Kira</button></div>
+<div id="callBox">
+<video id="remoteVideo" autoplay playsinline></video>
+<video id="localVideo" autoplay muted playsinline></video><br>
+<button class="red" onclick="endCall()">❌ Kashe Kira</button></div></div>
 
 <div id="room">
-<div id="roomHead">
-<button onclick="closeChat()">←</button><span id="roomName"></span>
-<button onclick="alert('Ana kira... 📞')">📞</button>
-<button onclick="alert('Video call... 📹')">📹</button>
-</div>
+<div id="roomHead"><button onclick="closeChat()">←</button><span id="roomName"></span>
+<button onclick="showPage('calls')">📞</button><button onclick="showPage('calls')">📹</button></div>
 <div id="msgs"></div>
 <div id="box">
-<button class="icon" onclick="addEmoji()">😀</button>
+<button class="icon" onclick="document.getElementById('text').value+='😀❤️👍'">😀</button>
 <button class="icon" onclick="document.getElementById('file').click()">📎</button>
 <input type="file" id="file" accept="image/*,video/*" hidden onchange="sendFile(this)">
 <input id="text" placeholder="Rubuta sako..." onkeydown="if(event.key=='Enter')sendMsg()">
 <button class="icon" id="mic" onclick="recordVoice()">🎤</button>
-<button id="send" onclick="sendMsg()">➤</button>
-</div></div>
+<button id="send" onclick="sendMsg()">➤</button></div></div>
 
 <nav id="nav">
-<div onclick="showPage('home')">💬<br>Chats</div>
-<div onclick="showPage('updates')">⭕<br>Updates</div>
-<div onclick="showPage('communities')">👥<br>Communities</div>
-<div onclick="showPage('calls')">📞<br>Calls</div>
-<div onclick="showPage('ai')">🤖<br>AI</div>
-</nav>
+<div onclick="showPage('home')">💬<br>Chats</div><div onclick="showPage('updates')">⭕<br>Updates</div>
+<div onclick="showPage('communities')">👥<br>Communities</div><div onclick="showPage('calls')">📞<br>Calls</div>
+<div onclick="showPage('ai')">🤖<br>AI</div></nav>
 
 <script>
+firebase.initializeApp({apiKey:"AIzaSyB7Nto1o38e2JUt9Nafw3SUd-ZQzAMXGbA",authDomain:"g-shaheed-chat.firebaseapp.com",projectId:"g-shaheed-chat",storageBucket:"g-shaheed-chat.firebasestorage.app",messagingSenderId:"346828115118",appId:"1:346828115118:web:d3676eae78f76b6f3d313f"});
+let db=firebase.firestore();
+let myName=localStorage.getItem('myName')||'';
+function setMyName(){let n=prompt('Sunanka:',myName);if(n){myName=n;localStorage.setItem('myName',n);alert('Sannu '+n);}}
+if(!myName)setTimeout(setMyName,600);
 let pages=['home','fassara','ai','shago','lokaci','updates','communities','calls'];
 function showPage(id){pages.forEach(p=>document.getElementById(p).style.display=p==id?'block':'none');document.getElementById('room').style.display='none';document.getElementById('nav').style.display='flex';document.body.style.paddingBottom='72px';}
 function searchChat(q){document.querySelectorAll('.chat').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q.toLowerCase())?'flex':'none');}
-function addChat(){let n=prompt('Sunan sabon mutum:');if(!n)return;let d=document.createElement('div');d.className='chat';d.innerHTML='<div class="pic">'+n[0].toUpperCase()+'</div><div class="info"><div class="name">'+n+'</div><div class="msg">Sabon hira</div></div>';d.onclick=()=>openChat(n,'Sannu '+n);document.getElementById('chatList').prepend(d);}
-function openChat(n,f){pages.forEach(p=>document.getElementById(p).style.display='none');document.getElementById('nav').style.display='none';document.body.style.paddingBottom='0';document.getElementById('room').style.display='flex';document.getElementById('roomName').textContent=n;document.getElementById('msgs').innerHTML='<div class="bubble">'+f+'</div>';}
+function addChat(){let n=prompt('Sunan mutum:');if(!n)return;let d=document.createElement('div');d.className='chat';d.innerHTML='<div class="pic">'+n[0].toUpperCase()+'</div><div class="info"><div class="name">'+n+'</div><div class="msg">Sabon hira</div></div>';d.onclick=()=>openChat(n);document.getElementById('chatList').prepend(d);}
+let currentRoom='',unsub=null;
+function openChat(n){currentRoom=n;pages.forEach(p=>document.getElementById(p).style.display='none');document.getElementById('nav').style.display='none';document.body.style.paddingBottom='0';document.getElementById('room').style.display='flex';document.getElementById('roomName').textContent=n;
+if(unsub)unsub();
+unsub=db.collection('messages').where('room','==',n).onSnapshot(s=>{let arr=[];s.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>a.ts-b.ts);document.getElementById('msgs').innerHTML=arr.map(m=>'<div class="bubble'+(m.from==myName?' me':'')+'"><b>'+m.from+'</b><br>'+m.text+'</div>').join('');let m=document.getElementById('msgs');m.scrollTop=m.scrollHeight;});}
 function closeChat(){showPage('home');}
-function addBubble(html,me){let d=document.createElement('div');d.className='bubble'+(me?' me':'');d.innerHTML=html;document.getElementById('msgs').appendChild(d);d.scrollIntoView();}
-function reply(t){setTimeout(()=>addBubble(t),800);}
-function sendMsg(){let t=document.getElementById('text');if(!t.value.trim())return;addBubble(t.value,true);t.value='';reply('Na karba 👍');}
-function addEmoji(){document.getElementById('text').value+='😀❤️👍';document.getElementById('text').focus();}
-function sendFile(inp){let f=inp.files[0];if(!f)return;let url=URL.createObjectURL(f);if(f.type.startsWith('video'))addBubble('<video controls src="'+url+'"></video>',true);else addBubble('<img src="'+url+'">',true);reply('Na ga photo/video din 👍');inp.value='';}
+function sendMsg(){let t=document.getElementById('text');if(!t.value.trim())return;db.collection('messages').add({room:currentRoom,from:myName||'Bako',text:t.value,ts:Date.now()});t.value='';}
+function addLocal(html){let d=document.createElement('div');d.className='bubble me';d.innerHTML=html;document.getElementById('msgs').appendChild(d);}
+function sendFile(inp){let f=inp.files[0];if(!f)return;let url=URL.createObjectURL(f);addLocal(f.type.startsWith('video')?'<video controls src="'+url+'"></video>':'<img src="'+url+'">');}
 let rec,chunks=[],recording=false;
-async function recordVoice(){
-if(!recording){
-try{let s=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(s);chunks=[];
-rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{let url=URL.createObjectURL(new Blob(chunks));addBubble('<audio controls src="'+url+'"></audio>',true);s.getTracks().forEach(t=>t.stop());reply('Na ji voice din 🎤');};
-rec.start();recording=true;document.getElementById('mic').textContent='⏹️';}
-catch(e){alert('Ka ba Chrome izinin microphone');}
-}else{rec.stop();recording=false;document.getElementById('mic').textContent='🎤';}}
-function translateText(){let w=document.getElementById('trIn').value.toLowerCase().trim();let d={'sannu':'Hello','nagode':'Thank you','ina kwana':'Good morning','lafiya':'Fine','aboki':'Friend','ruwa':'Water','gida':'Home','kasuwa':'Market'};document.getElementById('trOut').textContent=d[w]||'Ban san wannan kalmar ba tukuna: '+w;}
-function askAI(){let q=document.getElementById('aiIn').value;if(!q)return;document.getElementById('aiMsgs').innerHTML+='<div class="card">Kai: '+q+'</div><div class="card">🤖 Na ji ka. Ka ce: '+q+'</div>';document.getElementById('aiIn').value='';}
-let cart=0,total=0;function addCart(p){cart++;total+=p;document.getElementById('cart').textContent=cart;document.getElementById('total').textContent=total;alert('An saka a kwando 🛍️');}
-function scheduleMsg(){let t=document.getElementById('schText').value,s=+document.getElementById('schSec').value||5;document.getElementById('schOut').textContent='Za a tura bayan sakan '+s+'...';setTimeout(()=>{document.getElementById('schOut').textContent='✅ An tura: '+t;alert('⏰ '+t);},s*1000);}
-function addStatus(){let v=document.getElementById('stIn').value;if(!v)return;document.getElementById('stList').innerHTML='<div class="card">⭕ Kai: '+v+'</div>'+document.getElementById('stList').innerHTML;document.getElementById('stIn').value='';}
+async function recordVoice(){if(!recording){try{let s=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(s);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{addLocal('<audio controls src="'+URL.createObjectURL(new Blob(chunks))+'"></audio>');s.getTracks().forEach(t=>t.stop());};rec.start();recording=true;document.getElementById('mic').textContent='⏹️';}catch(e){alert('Ka ba izinin microphone');}}else{rec.stop();recording=false;document.getElementById('mic').textContent='🎤';}}
+function translateText(){let w=document.getElementById('trIn').value.toLowerCase().trim();let d={'sannu':'Hello','nagode':'Thank you','ina kwana':'Good morning','lafiya':'Fine','aboki':'Friend','ruwa':'Water','gida':'Home','kasuwa':'Market'};document.getElementById('trOut').textContent=d[w]||'Ban san ta ba tukuna: '+w;}
+function askAI(){let q=document.getElementById('aiIn').value;if(!q)return;document.getElementById('aiMsgs').innerHTML+='<div class="card">Kai: '+q+'</div><div class="card">🤖 Na ji ka: '+q+'</div>';document.getElementById('aiIn').value='';}
+let cart=0,total=0;
+function buy(p){cart++;total+=p;document.getElementById('cart').textContent=cart;document.getElementById('total').textContent=total;alert('An saka a kwando 🛍️');}
+db.collection('products').onSnapshot(s=>{let h='';s.forEach(d=>{let p=d.data();h+='<div class="card">'+(p.photo?'<img src="'+p.photo+'">':'')+'<h3>'+p.name+'</h3><p>₦'+p.price+' | Mai sayarwa: '+p.seller+'</p><button class="act" onclick="buy('+p.price+')">Saya</button></div>';});document.getElementById('products').innerHTML=h||'Babu kaya tukuna, ka saka na farko';});
+function addProduct(){let name=document.getElementById('pName').value,price=+document.getElementById('pPrice').value,f=document.getElementById('pPhoto').files[0];
+if(!name||!price){alert('Ka rubuta suna da farashi');return;}
+function save(photo){db.collection('products').add({name:name,price:price,photo:photo||'',seller:myName||'Bako',ts:Date.now()}).then(()=>alert('✅ Kayanka ya shiga shago, kowa zai gani'));}
+if(!f){save('');return;}
+let img=new Image();img.onload=function(){let c=document.createElement('canvas');let scale=Math.min(1,600/img.width);c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);save(c.toDataURL('image/jpeg',0.7));};img.src=URL.createObjectURL(f);}
+function scheduleMsg(){let t=document.getElementById('schText').value,s=+document.getElementById('schSec').value||5;document.getElementById('schOut').textContent='Za a tura bayan sakan '+s;setTimeout(()=>alert('⏰ '+t),s*1000);}
+db.collection('status').onSnapshot(s=>{let arr=[];s.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>b.ts-a.ts);document.getElementById('stList').innerHTML=arr.map(x=>'<div class="card">⭕ <b>'+x.from+'</b>: '+x.text+'</div>').join('');});
+function addStatus(){let v=document.getElementById('stIn').value;if(v)db.collection('status').add({from:myName||'Bako',text:v,ts:Date.now()});document.getElementById('stIn').value='';}
+let pc=null,localStream=null;
+function newPC(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pc.ontrack=e=>{document.getElementById('remoteVideo').srcObject=e.streams[0];};return pc;}
+async function getMedia(video){localStream=await navigator.mediaDevices.getUserMedia({video:video,audio:true});document.getElementById('localVideo').srcObject=localStream;document.getElementById('callBox').style.display='block';localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));}
+async function startCall(video){try{newPC();await getMedia(video);let code=''+Math.floor(100000+Math.random()*900000);let ref=db.collection('calls').doc(code);
+pc.onicecandidate=e=>{if(e.candidate)ref.collection('caller').add(e.candidate.toJSON());};
+let offer=await pc.createOffer();await pc.setLocalDescription(offer);
+await ref.set({offer:{type:offer.type,sdp:offer.sdp},video:video,from:myName});
+document.getElementById('callCode').textContent='Lambar kira: '+code;
+ref.onSnapshot(async s=>{let d=s.data();if(d&&d.answer&&!pc.currentRemoteDescription)await pc.setRemoteDescription(new RTCSessionDescription(d.answer));});
+ref.collection('callee').onSnapshot(s=>s.docChanges().forEach(c=>{if(c.type=='added')pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));}));
+}catch(e){alert('Ka ba izinin camera/microphone');}}
+async function joinCall(){let code=document.getElementById('joinCode').value.trim();if(!code)return;
+try{let ref=db.collection('calls').doc(code);let snap=await ref.get();if(!snap.exists){alert('Ba a ga lambar ba');return;}
+let data=snap.data();newPC();await getMedia(data.video);
+pc.onicecandidate=e=>{if(e.candidate)ref.collection('callee').add(e.candidate.toJSON());};
+await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+let answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+await ref.update({answer:{type:answer.type,sdp:answer.sdp}});
+ref.collection('caller').onSnapshot(s=>s.docChanges().forEach(c=>{if(c.type=='added')pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));}));
+}catch(e){alert('Kuskure: '+e.message);}}
+function endCall(){if(pc)pc.close();if(localStream)localStream.getTracks().forEach(t=>t.stop());document.getElementById('callBox').style.display='none';}
 </script></body></html>
