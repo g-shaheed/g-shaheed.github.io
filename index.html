@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>G-SHAHEED CHAT</title>
 <style>
-body{margin:0;font-family:Arial;background:white;padding-bottom:70px}
+body{margin:0;font-family:Arial;background:white}
 header{background:#075e54;color:white;padding:16px}
 header h1{margin:0;font-size:22px}
 .icons{float:right;font-size:20px}
 .search{margin:12px;background:#f0f2f5;padding:12px;border-radius:25px;color:#666}
 .extra{display:flex;gap:8px;padding:0 12px 10px}
 .extra button{flex:1;border:0;border-radius:20px;padding:10px;background:#dcf8c6;font-weight:bold}
-.chat{display:flex;align-items:center;padding:12px;border-bottom:1px solid #eee}
+.chat{display:flex;align-items:center;padding:12px;border-bottom:1px solid #eee;cursor:pointer}
 .pic{width:52px;height:52px;border-radius:50%;background:#25d366;color:white;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
 .info{flex:1;margin-left:12px}
 .name{font-weight:bold;font-size:17px}
@@ -23,42 +23,85 @@ nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid
 nav div{flex:1;font-size:13px}
 nav b{color:#075e54}
 .fab{position:fixed;right:18px;bottom:85px;background:#25d366;color:white;width:58px;height:58px;border-radius:18px;border:0;font-size:28px}
+#room{display:none;height:100vh;flex-direction:column;background:#ece5dd}
+#roomHead{background:#075e54;color:white;padding:14px;font-size:18px;font-weight:bold}
+#back{background:none;border:0;color:white;font-size:22px;margin-right:10px}
+#msgs{flex:1;padding:15px;overflow-y:auto}
+.bubble{background:white;padding:10px;border-radius:10px;margin:8px 0;max-width:78%}
+.me{background:#dcf8c6;margin-left:auto}
+#box{display:flex;padding:10px;background:#f0f2f5}
+#text{flex:1;padding:13px;border:0;border-radius:25px;font-size:16px}
+#send{background:#25d366;color:white;border:0;width:50px;height:50px;border-radius:50%;margin-left:8px;font-size:20px}
 </style>
 </head>
 <body>
-<header>
-<span class="icons">📷 ⋮</span>
-<h1>G-SHAHEED CHAT</h1>
-</header>
+
+<div id="home">
+<header><span class="icons">📷 ⋮</span><h1>G-SHAHEED CHAT</h1></header>
 <div class="search">🔍 Nemi sako ko mutum</div>
 <div class="extra">
-<button>🌍 Fassara</button>
-<button>🤖 AI</button>
-<button>🛍️ Shago</button>
-<button>⏰ Sako Mai Lokaci</button>
+<button>🌍 Fassara</button><button>🤖 AI</button><button>🛍️ Shago</button><button>⏰ Lokaci</button>
 </div>
-<div class="chat">
+
+<div class="chat" onclick="openChat('Aboki','Sannu, ya kake?')">
 <div class="pic">A</div>
 <div class="info"><div class="name">Aboki</div><div class="msg">Sannu, ya kake?</div></div>
 <div><div class="time">10:30</div><div class="badge">2</div></div>
 </div>
-<div class="chat">
+
+<div class="chat" onclick="openChat('Mama','Ka ci abinci?')">
 <div class="pic">M</div>
 <div class="info"><div class="name">Mama</div><div class="msg">Ka ci abinci?</div></div>
 <div class="time">09:15</div>
 </div>
-<div class="chat">
+
+<div class="chat" onclick="openChat('Group na Gida','Mun gama taro')">
 <div class="pic">G</div>
 <div class="info"><div class="name">Group na Gida</div><div class="msg">Mun gama taro</div></div>
 <div class="time">Jiya</div>
 </div>
+
 <button class="fab">💬</button>
 <nav>
-<div><b>💬<br>Chats</b></div>
-<div>⭕<br>Updates</div>
-<div>👥<br>Communities</div>
-<div>📞<br>Calls</div>
-<div>🤖<br>AI</div>
+<div><b>💬<br>Chats</b></div><div>⭕<br>Updates</div><div>👥<br>Communities</div><div>📞<br>Calls</div><div>🤖<br>AI</div>
 </nav>
+</div>
+
+<div id="room">
+<div id="roomHead"><button id="back" onclick="closeChat()">←</button><span id="roomName"></span></div>
+<div id="msgs"></div>
+<div id="box">
+<input id="text" placeholder="Rubuta sako...">
+<button id="send" onclick="sendMsg()">➤</button>
+</div>
+</div>
+
+<script>
+function openChat(name,first){
+document.getElementById('home').style.display='none';
+document.getElementById('room').style.display='flex';
+document.getElementById('roomName').textContent=name;
+document.getElementById('msgs').innerHTML='<div class="bubble">'+first+'</div>';
+}
+function closeChat(){
+document.getElementById('room').style.display='none';
+document.getElementById('home').style.display='block';
+}
+function sendMsg(){
+let t=document.getElementById('text');
+if(t.value=='')return;
+let d=document.createElement('div');
+d.className='bubble me';
+d.textContent=t.value;
+document.getElementById('msgs').appendChild(d);
+t.value='';
+setTimeout(function(){
+let r=document.createElement('div');
+r.className='bubble';
+r.textContent='Na karba 👍';
+document.getElementById('msgs').appendChild(r);
+},800);
+}
+</script>
 </body>
 </html>
