@@ -1,107 +1,117 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>G-SHAHEED CHAT</title>
 <style>
-body{margin:0;font-family:Arial;background:white}
-header{background:#075e54;color:white;padding:16px}
-header h1{margin:0;font-size:22px}
-.icons{float:right;font-size:20px}
-.search{margin:12px;background:#f0f2f5;padding:12px;border-radius:25px;color:#666}
-.extra{display:flex;gap:8px;padding:0 12px 10px}
-.extra button{flex:1;border:0;border-radius:20px;padding:10px;background:#dcf8c6;font-weight:bold}
+body{margin:0;font-family:Arial;background:#fff;padding-bottom:70px}
+header{background:#075e54;color:#fff;padding:16px}h1{margin:0;font-size:22px}
+.search{margin:12px;background:#f0f2f5;padding:12px;border-radius:25px;width:90%;border:0}
+.extra{display:flex;gap:8px;padding:0 12px 10px}.extra button{flex:1;border:0;border-radius:20px;padding:10px;background:#dcf8c6;font-weight:bold}
 .chat{display:flex;align-items:center;padding:12px;border-bottom:1px solid #eee;cursor:pointer}
-.pic{width:52px;height:52px;border-radius:50%;background:#25d366;color:white;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
-.info{flex:1;margin-left:12px}
-.name{font-weight:bold;font-size:17px}
-.msg{color:#666;margin-top:4px}
-.time{color:#25d366;font-size:12px}
-.badge{background:#25d366;color:white;border-radius:50%;padding:2px 7px;font-size:12px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;text-align:center;padding:10px 0}
-nav div{flex:1;font-size:13px}
-nav b{color:#075e54}
-.fab{position:fixed;right:18px;bottom:85px;background:#25d366;color:white;width:58px;height:58px;border-radius:18px;border:0;font-size:28px}
-#room{display:none;height:100vh;flex-direction:column;background:#ece5dd}
-#roomHead{background:#075e54;color:white;padding:14px;font-size:18px;font-weight:bold}
-#back{background:none;border:0;color:white;font-size:22px;margin-right:10px}
+.pic{width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
+.info{flex:1;margin-left:12px}.name{font-weight:bold}.msg{color:#666}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;text-align:center;padding:10px 0;z-index:5}
+nav div{flex:1;font-size:12px;cursor:pointer}.page{display:none;padding:15px}
+.card{background:#f0f2f5;padding:15px;border-radius:15px;margin:10px 0}
+button.act{background:#25d366;color:#fff;border:0;padding:12px 18px;border-radius:25px;font-weight:bold}
+input,select{padding:12px;border-radius:12px;border:1px solid #ccc;width:90%;margin:8px 0;font-size:16px}
+#room{display:none;height:100vh;flex-direction:column;background:#ece5dd;padding:0}
+#roomHead{background:#075e54;color:#fff;padding:14px;font-weight:bold}
+#back{background:none;border:0;color:#fff;font-size:22px}
 #msgs{flex:1;padding:15px;overflow-y:auto}
-.bubble{background:white;padding:10px;border-radius:10px;margin:8px 0;max-width:78%}
+.bubble{background:#fff;padding:10px;border-radius:10px;margin:8px 0;max-width:80%;width:fit-content}
 .me{background:#dcf8c6;margin-left:auto}
-#box{display:flex;padding:10px;background:#f0f2f5}
-#text{flex:1;padding:13px;border:0;border-radius:25px;font-size:16px}
-#send{background:#25d366;color:white;border:0;width:50px;height:50px;border-radius:50%;margin-left:8px;font-size:20px}
-</style>
-</head>
-<body>
+.bubble img,.bubble video{max-width:220px;border-radius:10px}
+#box{display:flex;align-items:center;padding:8px;background:#f0f2f5;gap:5px}
+#text{flex:1;padding:13px;border:0;border-radius:25px;margin:0}
+.icon{background:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:20px}
+#send{background:#25d366;color:#fff;border:0;width:50px;height:50px;border-radius:50%;font-size:20px}
+</style></head><body>
 
 <div id="home">
-<header><span class="icons">📷 ⋮</span><h1>G-SHAHEED CHAT</h1></header>
-<div class="search">🔍 Nemi sako ko mutum</div>
+<header><h1>G-SHAHEED CHAT</h1></header>
+<input class="search" placeholder="🔍 Nemi sako ko mutum" oninput="searchChat(this.value)">
 <div class="extra">
-<button>🌍 Fassara</button><button>🤖 AI</button><button>🛍️ Shago</button><button>⏰ Lokaci</button>
+<button onclick="showPage('fassara')">🌍 Fassara</button>
+<button onclick="showPage('ai')">🤖 AI</button>
+<button onclick="showPage('shago')">🛍️ Shago</button>
+<button onclick="showPage('lokaci')">⏰ Lokaci</button>
+</div>
+<div id="chatList">
+<div class="chat" onclick="openChat('Aboki','Sannu, ya kake?')"><div class="pic">A</div><div class="info"><div class="name">Aboki</div><div class="msg">Sannu, ya kake?</div></div></div>
+<div class="chat" onclick="openChat('Mama','Ka ci abinci?')"><div class="pic">M</div><div class="info"><div class="name">Mama</div><div class="msg">Ka ci abinci?</div></div></div>
+<div class="chat" onclick="openChat('Group na Gida','Mun gama taro')"><div class="pic">G</div><div class="info"><div class="name">Group na Gida</div><div class="msg">Mun gama taro</div></div></div>
+</div>
 </div>
 
-<div class="chat" onclick="openChat('Aboki','Sannu, ya kake?')">
-<div class="pic">A</div>
-<div class="info"><div class="name">Aboki</div><div class="msg">Sannu, ya kake?</div></div>
-<div><div class="time">10:30</div><div class="badge">2</div></div>
-</div>
+<div id="fassara" class="page"><h2>🌍 Fassara</h2>
+<input id="trIn" placeholder="Rubuta: sannu, nagode, ina kwana">
+<button class="act" onclick="translateText()">Fassara zuwa Turanci</button><div class="card" id="trOut"></div></div>
 
-<div class="chat" onclick="openChat('Mama','Ka ci abinci?')">
-<div class="pic">M</div>
-<div class="info"><div class="name">Mama</div><div class="msg">Ka ci abinci?</div></div>
-<div class="time">09:15</div>
-</div>
+<div id="ai" class="page"><h2>🤖 AI</h2><div id="aiMsgs"><div class="card">Sannu! Tambaye ni wani abu.</div></div>
+<input id="aiIn" placeholder="Tambayi AI..."><button class="act" onclick="askAI()">Tura</button></div>
 
-<div class="chat" onclick="openChat('Group na Gida','Mun gama taro')">
-<div class="pic">G</div>
-<div class="info"><div class="name">Group na Gida</div><div class="msg">Mun gama taro</div></div>
-<div class="time">Jiya</div>
-</div>
+<div id="shago" class="page"><h2>🛍️ Shago</h2><p>Kwando: <b id="cart">0</b></p>
+<div class="card">👕 Riga - ₦5,000 <button class="act" onclick="addCart()">Saya</button></div>
+<div class="card">👟 Takalmi - ₦12,000 <button class="act" onclick="addCart()">Saya</button></div>
+<div class="card">📱 Waya - ₦85,000 <button class="act" onclick="addCart()">Saya</button></div></div>
 
-<button class="fab">💬</button>
-<nav>
-<div><b>💬<br>Chats</b></div><div>⭕<br>Updates</div><div>👥<br>Communities</div><div>📞<br>Calls</div><div>🤖<br>AI</div>
-</nav>
-</div>
+<div id="lokaci" class="page"><h2>⏰ Sako Mai Lokaci</h2>
+<input id="schText" placeholder="Sakon da za a tura">
+<input id="schSec" type="number" placeholder="Bayan sakan nawa? Misali 10">
+<button class="act" onclick="scheduleMsg()">Saita Lokaci</button><div class="card" id="schOut"></div></div>
+
+<div id="updates" class="page"><h2>⭕ Updates</h2>
+<div class="card">➕ Saka sabon status</div><input id="stIn" placeholder="Rubuta status">
+<button class="act" onclick="addStatus()">Saka</button><div id="stList"><div class="card">Aboki: Alhamdulillah 🙏</div></div></div>
+
+<div id="communities" class="page"><h2>👥 Communities</h2>
+<div class="card">🏠 Gida</div><div class="card">🕌 Masallaci</div><div class="card">💼 Kasuwa</div></div>
+
+<div id="calls" class="page"><h2>📞 Calls</h2>
+<div class="card">Aboki <button class="act" onclick="alert('Ana kiran Aboki... 📞')">Kira</button></div>
+<div class="card">Mama <button class="act" onclick="alert('Ana kiran Mama... 📞')">Kira</button></div></div>
 
 <div id="room">
-<div id="roomHead"><button id="back" onclick="closeChat()">←</button><span id="roomName"></span></div>
+<div id="roomHead"><button id="back" onclick="closeChat()">←</button> <span id="roomName"></span></div>
 <div id="msgs"></div>
 <div id="box">
+<button class="icon" onclick="document.getElementById('file').click()">📎</button>
+<input type="file" id="file" accept="image/*,video/*" hidden onchange="sendFile(this)">
 <input id="text" placeholder="Rubuta sako...">
+<button class="icon" id="mic" onclick="recordVoice()">🎤</button>
 <button id="send" onclick="sendMsg()">➤</button>
-</div>
-</div>
+</div></div>
+
+<nav id="nav">
+<div onclick="showPage('home')">💬<br>Chats</div>
+<div onclick="showPage('updates')">⭕<br>Updates</div>
+<div onclick="showPage('communities')">👥<br>Communities</div>
+<div onclick="showPage('calls')">📞<br>Calls</div>
+<div onclick="showPage('ai')">🤖<br>AI</div>
+</nav>
 
 <script>
-function openChat(name,first){
-document.getElementById('home').style.display='none';
-document.getElementById('room').style.display='flex';
-document.getElementById('roomName').textContent=name;
-document.getElementById('msgs').innerHTML='<div class="bubble">'+first+'</div>';
+let pages=['home','fassara','ai','shago','lokaci','updates','communities','calls'];
+function showPage(id){pages.forEach(p=>document.getElementById(p).style.display=p==id?'block':'none');document.getElementById('room').style.display='none';document.getElementById('nav').style.display='flex';}
+function searchChat(q){document.querySelectorAll('.chat').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q.toLowerCase())?'flex':'none');}
+function openChat(n,f){pages.forEach(p=>document.getElementById(p).style.display='none');document.getElementById('nav').style.display='none';let r=document.getElementById('room');r.style.display='flex';document.getElementById('roomName').textContent=n;document.getElementById('msgs').innerHTML='<div class="bubble">'+f+'</div>';}
+function closeChat(){showPage('home');}
+function addBubble(html,me){let d=document.createElement('div');d.className='bubble'+(me?' me':'');d.innerHTML=html;document.getElementById('msgs').appendChild(d);d.scrollIntoView();}
+function sendMsg(){let t=document.getElementById('text');if(!t.value)return;addBubble(t.value,true);t.value='';setTimeout(()=>addBubble('Na karba 👍'),800);}
+function sendFile(inp){let f=inp.files[0];if(!f)return;let url=URL.createObjectURL(f);if(f.type.startsWith('video'))addBubble('<video controls src="'+url+'"></video>',true);else addBubble('<img src="'+url+'">',true);setTimeout(()=>addBubble('Na ga photo/video din 👍'),800);}
+let rec,chunks=[],recording=false;
+async function recordVoice(){
+ if(!recording){
+  try{let s=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(s);chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{let url=URL.createObjectURL(new Blob(chunks));addBubble('<audio controls src="'+url+'"></audio>',true);s.getTracks().forEach(t=>t.stop());};
+  rec.start();recording=true;document.getElementById('mic').textContent='⏹️';}
+  catch(e){alert('Ka ba Chrome izinin microphone');}
+ }else{rec.stop();recording=false;document.getElementById('mic').textContent='🎤';}
 }
-function closeChat(){
-document.getElementById('room').style.display='none';
-document.getElementById('home').style.display='block';
-}
-function sendMsg(){
-let t=document.getElementById('text');
-if(t.value=='')return;
-let d=document.createElement('div');
-d.className='bubble me';
-d.textContent=t.value;
-document.getElementById('msgs').appendChild(d);
-t.value='';
-setTimeout(function(){
-let r=document.createElement('div');
-r.className='bubble';
-r.textContent='Na karba 👍';
-document.getElementById('msgs').appendChild(r);
-},800);
-}
-</script>
-</body>
-</html>
+function translateText(){let w=document.getElementById('trIn').value.toLowerCase().trim();let d={'sannu':'Hello','nagode':'Thank you','ina kwana':'Good morning','lafiya':'Fine / Health','aboki':'Friend','ruwa':'Water'};document.getElementById('trOut').textContent=d[w]||'Ban san wannan kalmar ba tukuna: '+w;}
+function askAI(){let q=document.getElementById('aiIn').value;if(!q)return;document.getElementById('aiMsgs').innerHTML+='<div class="card">Kai: '+q+'</div><div class="card">🤖 Na ji ka. Ka ce: '+q+'</div>';document.getElementById('aiIn').value='';}
+let cart=0;function addCart(){cart++;document.getElementById('cart').textContent=cart;alert('An saka a kwando 🛍️');}
+function scheduleMsg(){let t=document.getElementById('schText').value,s=+document.getElementById('schSec').value||5;document.getElementById('schOut').textContent='Za a tura bayan sakan '+s+'...';setTimeout(()=>{document.getElementById('schOut').textContent='✅ An tura: '+t;alert('⏰ '+t);},s*1000);}
+function addStatus(){let v=document.getElementById('stIn').value;if(v)document.getElementById('stList').innerHTML='<div class="card">Kai: '+v+'</div>'+document.getElementById('stList').innerHTML;}
+</script></body></html>
